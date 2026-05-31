@@ -1,44 +1,103 @@
-# Internship Assignment: Weather-Based Activity Recommender
+# Weather-Based Activity Recommender
 
 ## Project Overview
-Your task is to complete a "Weather-Based Activity Recommender" application. This service fetches current weather data for a given location and recommends an activity. It also integrates with a (simulated) MCP (Model Context Protocol) server for personalization.
 
-The project is built using **Java 21**, **Maven**, and **Quarkus**.
+A Java-based microservice that suggests outdoor or indoor activities based on real-time weather data. The application uses the Open-Meteo API to fetch location-specific weather conditions and applies a custom scoring algorithm to determine the most suitable activity. Additionally, the service implements a mathematically-driven "anomaly scoring logic" to generate easter-egg activity suggestions. 
 
-## Tasks (TODOs)
-There are 5 main tasks marked with `TODO` in the codebase:
+This project was built using **Java 21**, **Maven**, and **Quarkus**.
 
-1.  **TASK 1 (WeatherServiceClient.java):** Implement the REST client method to fetch weather data from Open-Meteo.
-2.  **TASK 2 (ActivityService.java):** Implement the business logic to recommend activities based on temperature and weather conditions.
-3.  **TASK 3 (ActivityService.java):** Implement the "Anomaly" Scoring Logic. This requires careful handling of bitwise operations and mathematical properties.
-    *   **Bitwise XOR Condition:** The base score (rounded to `int`) must be XORed with `0x0F` *only* if the `weatherCode` is an ODD number.
-    *   **Twin Prime Definition:** A number `p` is a Twin Prime if it is prime AND either `p-2` or `p+2` is also a prime number. If the final score meets this condition, the recommendation string must be reversed (character-wise).
-4.  **TASK 4 (application.properties):** Configure the external service endpoints.
-5.  **TASK 5 (ActivityResource.java):** Implement a status health-check endpoint.
+## Features
 
-## Requirements
-- The assignment must be completed within **1 hour**.
-- Do not use external libraries other than those already in `pom.xml`.
-- Ensure all tests pass by running `mvn test`.
-- Check your test coverage using JaCoCo (reports generated in `target/jacoco-report/index.html`).
+- **Real-Time Weather Integration**: Connects to the free Open-Meteo API using a reactive REST client to fetch current temperature and weather conditioning codes based on latitude and longitude coordinates.
+- **Intelligent Activity Recommendation**: Processes the weather data to map temperatures and weather codes to logical activities:
+  - Rainy/Stormy (Weather Code >= 51): *"Stay home and read a book"*
+  - Sunny & Hot (Temp > 25°C, Code == 0): *"Go to the beach"*
+  - Mild & Clear (Temp 15–25°C, Code 0 or 1): *"Go for a hike"*
+  - Cold (Temp < 15°C): *"Visit a museum"*
+- **Anomaly Scoring & Twin Primes Easter Egg**: Integrates mathematical processing (bitwise operations and prime number computations) to unpredictably modify recommendation output. If the weather score resolves to a twin prime (e.g. 5, 7, 11), the recommendation is reversed.
+- **Health Check Endpoint**: Includes basic configuration verification checks to ensure external service URLs are mounted correctly.
 
-## Evaluation Criteria
-- **Correctness:** Do all tests pass?
-- **Code Quality:** Is the code clean, idiomatic Java, and well-structured?
-- **Completeness:** Are all TODOs addressed?
-- **Logical Precision:** Did you correctly implement the Anomaly Scoring Logic?
+## Technologies
 
-## How to Run
-1.  **Run in Dev Mode:**
-    ```bash
-    ./mvnw quarkus:dev
-    ```
-2.  **Run Tests:**
-    ```bash
-    ./mvnw test
-    ```
-3.  **Check Coverage:**
-    After running tests, open `target/jacoco-report/index.html` in your browser.
+- **Java 21**
+- **Quarkus** - Supersonic Subatomic Java Framework
+- **MicroProfile REST Client** - Type-safe REST client for API integrations
+- **JUnit 5 / Mockito** - Unit testing frameworks
+- **JaCoCo** - Code coverage reporting tool
 
----
-**Good luck!**
+## API Endpoints
+
+### 1. Actvity Recommendation
+Retrieves an activity recommendation based on coordinates.
+
+**Endpoint:** `GET /activity`
+**Parameters:**
+  - `lat` (double, required) - Latitude of the target location.
+  - `lon` (double, required) - Longitude of the target location.
+
+**Example Request:**
+```bash
+curl -X GET "http://localhost:8080/activity?lat=52.52&lon=13.41"
+```
+
+### 2. Status Health Check
+Checks if the required downstream REST client URLs are correctly loaded.
+
+**Endpoint:** `GET /activity/status`
+
+**Example Request:**
+```bash
+curl -X GET "http://localhost:8080/activity/status"
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Java JDK 21+
+- Apache Maven 3.9+ (or use the provided wrapper)
+
+### Running the Application in Dev Mode
+
+You can run your application in dev mode that enables live coding using:
+
+```bash
+./mvnw compile quarkus:dev
+```
+On Windows:
+```cmd
+mvnw.cmd compile quarkus:dev
+```
+
+### Testing the Application
+
+To execute the unit tests across the service logic and client integrations:
+
+```bash
+./mvnw test
+```
+
+### Code Coverage
+
+The project uses JaCoCo to track test coverage. You can check your test coverage reports generated after running tests. Open the following file in your browser:
+
+`target/jacoco-report/index.html`
+
+## Packaging and running the application
+
+The application can be packaged using:
+```bash
+./mvnw package
+```
+It produces the `quarkus-run.jar` file in the `target/quarkus-app/` directory. Be aware that it's not an _über-jar_ as the dependencies are copied into the `target/quarkus-app/lib/` directory.
+
+The application is now runnable using `java -jar target/quarkus-app/quarkus-run.jar`.
+
+If you want to build an _über-jar_, execute the following command:
+```bash
+./mvnw package -Dquarkus.package.type=uber-jar
+```
+
+## Contributing
+
+Make sure all tests pass and JaCoCo coverage remains strictly maintained whenever adding new business logic or REST clients.
